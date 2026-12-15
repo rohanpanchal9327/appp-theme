@@ -28,6 +28,11 @@ jobs:
           cat glasskit-launcher/archive-v2/*.b64 | base64 --decode > /tmp/glasskit-source.tar.xz
           mkdir -p glasskit-src
           tar -xJf /tmp/glasskit-source.tar.xz -C glasskit-src
+          # Compose API package fixes for the current stable BOM.
+          sed -i 's#import androidx.compose.ui.draw.graphicsLayer#import androidx.compose.ui.graphics.graphicsLayer#' glasskit-src/app/src/main/java/com/glasskit/Glass.kt
+          sed -i '/import androidx.compose.animation.core.animateFloatAsState/i import androidx.compose.animation.core.animateFloat' glasskit-src/app/src/main/java/com/glasskit/Glass.kt
+          sed -i 's#import androidx.glance.unit.dp#import androidx.compose.ui.unit.dp#' glasskit-src/app/src/main/java/com/glasskit/GlassClockWidget.kt
+          sed -i 's#import androidx.glance.unit.sp#import androidx.compose.ui.unit.sp#' glasskit-src/app/src/main/java/com/glasskit/GlassClockWidget.kt
           test -f glasskit-src/app/src/main/java/com/glasskit/MainActivity.kt
           grep -q 'android.intent.category.HOME' glasskit-src/app/src/main/AndroidManifest.xml
 
