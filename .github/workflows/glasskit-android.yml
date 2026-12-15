@@ -3,9 +3,6 @@ name: GlassKit Android APK
 on:
   push:
     branches: [main]
-    paths:
-      - 'GlassKit-source.tar.xz'
-      - '.github/workflows/glasskit-android.yml'
   workflow_dispatch:
 
 permissions:
@@ -38,10 +35,10 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android 17 SDK packages
+      - name: Install Android 17 SDK platform
         run: |
           yes | sdkmanager --licenses >/dev/null
-          sdkmanager --install "platforms;android-37" "build-tools;36.0.0" "platform-tools"
+          sdkmanager --install "platforms;android-37" "platform-tools"
 
       - name: Extract GlassKit source
         run: |
