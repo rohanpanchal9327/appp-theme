@@ -33,6 +33,17 @@ jobs:
           sed -i '/import androidx.compose.animation.core.animateFloatAsState/i import androidx.compose.animation.core.animateFloat' glasskit-src/app/src/main/java/com/glasskit/Glass.kt
           sed -i 's#import androidx.glance.unit.dp#import androidx.compose.ui.unit.dp#' glasskit-src/app/src/main/java/com/glasskit/GlassClockWidget.kt
           sed -i 's#import androidx.glance.unit.sp#import androidx.compose.ui.unit.sp#' glasskit-src/app/src/main/java/com/glasskit/GlassClockWidget.kt
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("glasskit-src/app/build.gradle.kts")
+          text = p.read_text()
+          text = text.replace("compileSdk = 37", """compileSdk {
+                  version = release(37) {
+                      minorApiLevel = 2
+                  }
+              }""")
+          p.write_text(text)
+          PY
           test -f glasskit-src/app/src/main/java/com/glasskit/MainActivity.kt
           grep -q 'android.intent.category.HOME' glasskit-src/app/src/main/AndroidManifest.xml
 
@@ -55,9 +66,9 @@ jobs:
           set +o pipefail
           yes | "$SDKMANAGER" --licenses >/dev/null
           set -o pipefail
-          "$SDKMANAGER" --channel=3 --install "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
-          test -d "$ANDROID_HOME/platforms/android-37.0"
-          ln -sfn android-37.0 "$ANDROID_HOME/platforms/android-37"
+          "$SDKMANAGER" --channel=3 --install "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
+          test -d "$ANDROID_HOME/platforms/android-37.2"
+          ln -sfn android-37.2 "$ANDROID_HOME/platforms/android-37"
           test -f "$ANDROID_HOME/platforms/android-37/android.jar"
 
       - name: Generate Gradle wrapper
