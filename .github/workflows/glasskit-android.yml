@@ -32,7 +32,7 @@ jobs:
         with:
           gradle-version: '9.6.0'
 
-      - name: Install Android 17 SDK platform (preview channel)
+      - name: Install Android 16 SDK platform
         shell: bash
         run: |
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -40,23 +40,21 @@ jobs:
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n1)"
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" --install "platforms;android-37" "build-tools;37.0.0" "platform-tools" --channel=3
-
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
       - name: Extract GlassKit source
         run: |
           mkdir -p GlassKit
           tar -xJf GlassKit-source.tar.xz -C GlassKit
           test -f GlassKit/settings.gradle.kts
           test -f GlassKit/app/src/main/AndroidManifest.xml
-      - name: Apply Android 17 and Kotlin source fixes
+      - name: Apply compatible Compose versions and Kotlin source fixes
         run: |
           python3 - <<'PY'
           from pathlib import Path
           root = Path('GlassKit')
           app = root / 'app/build.gradle.kts'
           text = app.read_text()
-          text = text.replace('    compileSdk = 36', '    compileSdk {\n        version = release(37) { minorApiLevel = 2 }\n    }')
-          text = text.replace('        targetSdk = 36', '        targetSdk = 37')
+          text = text.replace('androidx.compose:compose-bom:2026.12.00', 'androidx.compose:compose-bom:2026.04.01')
           app.write_text(text)
 
           glass = root / 'app/src/main/java/com/glasskit/Glass.kt'
